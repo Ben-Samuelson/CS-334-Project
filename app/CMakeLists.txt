@@ -14,7 +14,17 @@ target_compile_options(${EXECUTABLE_NAME}
         -Werror
 )
 
+find_package(glbinding REQUIRED)
+find_package(glfw3 3.4 REQUIRED)
+
 target_sources(${EXECUTABLE_NAME}
     PRIVATE
         main.cpp
 )
+
+target_link_libraries(${EXECUTABLE_NAME}
+    PUBLIC
+        glbinding::glbinding
+        glfw
+)
+
