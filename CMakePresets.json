@@ -1,0 +1,21 @@
+{
+    "version": 3,
+    "configurePresets": [
+        {
+            "name": "release",
+            "description": "Release build",
+            "binaryDir": "build",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release"
+            }
+        },
+        {
+                "name": "dev",
+                "description": "For development",
+                "binaryDir": "build",
+                "cacheVariables": {
+                    "CMAKE_BUILD_TYPE": "Debug"
+                }
+            }
+    ]
+}
