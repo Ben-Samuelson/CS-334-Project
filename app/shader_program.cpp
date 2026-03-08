@@ -12,23 +12,23 @@
 
 using namespace gl;
 
-ShaderProgram::ShaderProgram(std::vector<Shader> shaders)
+ShaderProgram::ShaderProgram(const std::vector<Shader>& shaders)
 {
     m_handle = glCreateProgram();
-    for (Shader& shader : shaders)
+    for (const Shader& shader : shaders)
     {
         glAttachShader(m_handle, shader.handle());
     }
     glLinkProgram(m_handle);
 
     GLint success;
-    glGetShaderiv(m_handle, GL_LINK_STATUS, &success);
+    glGetProgramiv(m_handle, GL_LINK_STATUS, &success);
     if (!success)
     {
         GLint info_log_length;
-        glGetShaderiv(m_handle, GL_INFO_LOG_LENGTH, &info_log_length);
+        glGetProgramiv(m_handle, GL_INFO_LOG_LENGTH, &info_log_length);
         std::string info_log(info_log_length, '\0');
-        glGetShaderInfoLog(m_handle, info_log_length, nullptr, info_log.data());
+        glGetProgramInfoLog(m_handle, info_log_length, nullptr, info_log.data());
 
         throw std::runtime_error(info_log);
     }

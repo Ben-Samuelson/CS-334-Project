@@ -5,11 +5,12 @@
 class Shader
 {
 private:
-    const gl::GLuint m_handle;
+    gl::GLuint m_handle;
     Shader(gl::GLuint handle);
 
 public:
     static Shader read_glsl(const char* src_path, gl::GLenum shader_type);
-    ~Shader();
-    gl::GLuint handle();
+    Shader(Shader&& other) noexcept;
+    ~Shader() noexcept;
+    gl::GLuint handle() const;
 };

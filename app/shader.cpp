@@ -16,7 +16,13 @@ Shader::Shader(GLuint handle)
 {
 }
 
-Shader::~Shader()
+Shader::Shader(Shader&& other) noexcept
+    : m_handle(other.m_handle)
+{
+    other.m_handle = 0;
+}
+
+Shader::~Shader() noexcept
 {
     glDeleteShader(m_handle);
 }
@@ -25,6 +31,12 @@ Shader Shader::read_glsl(const char* src_path, GLenum shader_type)
 {
     std::ifstream src_file;
     src_file.open(src_path);
+
+    if (!src_file)
+    {
+        throw std::runtime_error(std::format("Error: Failed to open shader source {}", src_path));
+    }
+
     std::ostringstream src_stream;
     src_stream << src_file.rdbuf();
     std::string src_string = src_stream.str();
@@ -49,7 +61,7 @@ Shader Shader::read_glsl(const char* src_path, GLenum shader_type)
     return Shader(handle);
 }
 
-gl::GLuint Shader::handle()
+gl::GLuint Shader::handle() const
 {
     return m_handle;
 }

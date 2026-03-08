@@ -12,7 +12,7 @@ private:
     gl::GLuint m_handle;
 
 public:
-    ShaderProgram(std::vector<Shader> shaders);
+    ShaderProgram(const std::vector<Shader>& shaders);
     ~ShaderProgram();
     void use();
 };

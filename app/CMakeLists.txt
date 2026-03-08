@@ -20,6 +20,8 @@ find_package(glfw3 3.4 REQUIRED)
 target_sources(${EXECUTABLE_NAME}
     PRIVATE
         main.cpp
+        shader.cpp
+        shader_program.cpp
 )
 
 target_link_libraries(${EXECUTABLE_NAME}
