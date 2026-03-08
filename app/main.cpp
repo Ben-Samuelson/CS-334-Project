@@ -19,16 +19,36 @@ using namespace gl;
 
 class Renderer
 {
+public:
+    // CONFIG
+
+    int window_width = 800;
+    int window_height = 600;
+    std::string window_title = "fractal renderer";
+
+    int exit_key = GLFW_KEY_ESCAPE;
+
+
+
+
+
 private:
     static constexpr float m_quad_vertices[] = {
-        -0.5f, -0.5f, 0.0f,
-         0.5f, -0.5f, 0.0f,
-         0.0f,  0.5f, 0.0f
+        -1.0f, -1.0f, 0.0f,
+         1.0f, -1.0f, 0.0f,
+         1.0f,  1.0f, 0.0f,
+        -1.0f,  1.0f, 0.0f
+    };
+
+    static constexpr GLuint m_indices[] = {
+        0, 1, 3, 
+        1, 2, 3
     };
 
     GLFWwindow* m_window;
     GLuint m_vbo;
     GLuint m_vao;
+    GLuint m_ebo;
     std::unique_ptr<ShaderProgram> m_program;
 
     static void framebuffer_size_callback(GLFWwindow*, int width, int height)
@@ -66,13 +86,18 @@ public:
         glViewport(0, 0, 800, 600);
         glfwSetFramebufferSizeCallback(m_window, framebuffer_size_callback);
 
-        glGenBuffers(1, &m_vbo);
         glGenVertexArrays(1, &m_vao);
+        glGenBuffers(1, &m_vbo);
+        glGenBuffers(1, &m_ebo);
 
         glBindVertexArray(m_vao);
 
         glBindBuffer(GL_ARRAY_BUFFER, m_vbo);
         glBufferData(GL_ARRAY_BUFFER, sizeof(m_quad_vertices), m_quad_vertices, GL_STATIC_DRAW);
+
+        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_ebo);
+        glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(m_indices), m_indices, GL_STATIC_DRAW);
+
         glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), nullptr);
         glEnableVertexAttribArray(0);
 
@@ -100,7 +125,7 @@ public:
 
             m_program->use();
             glBindVertexArray(m_vao);
-            glDrawArrays(GL_TRIANGLES, 0, 3);
+            glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 
             glfwSwapBuffers(m_window);
             glfwPollEvents();
