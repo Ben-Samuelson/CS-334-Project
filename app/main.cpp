@@ -124,6 +124,12 @@ public:
             glClear(GL_COLOR_BUFFER_BIT);
 
             m_program->use();
+
+            GLint viewport[4];
+            glGetIntegerv(GL_VIEWPORT, viewport);
+
+            m_program->set_uniform("u_res_x", viewport[2]);
+            m_program->set_uniform("u_res_y", viewport[3]);
             glBindVertexArray(m_vao);
             glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 

@@ -43,3 +43,13 @@ void ShaderProgram::use()
 {
     glUseProgram(m_handle);
 }
+
+#define SET_UNIFORM(type, glUniform) \
+void ShaderProgram::set_uniform(const char* variable, type value) \
+{ \
+    GLint var_location = glGetUniformLocation(m_handle, variable); \
+    glUniform(var_location, value); \
+}
+
+SET_UNIFORM(float, glUniform1f)
+SET_UNIFORM(int, glUniform1i)

@@ -15,4 +15,7 @@ public:
     ShaderProgram(const std::vector<Shader>& shaders);
     ~ShaderProgram();
     void use();
+
+    void set_uniform(const char* variable, float value);
+    void set_uniform(const char* variable, int value);
 };
