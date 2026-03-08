@@ -7,6 +7,7 @@
 #include <GLFW/glfw3.h>
 
 #include <stdexcept>
+#include <print>
 
 using namespace gl;
 
@@ -73,6 +74,15 @@ public:
 int main()
 {
     Renderer renderer;
-    renderer.run();
+
+    try
+    {
+        renderer.run();
+    }
+    catch (std::exception& e)
+    {
+        std::println("Uncaught exception:\n{}", e.what());
+    }
+
     return 0;
 }
