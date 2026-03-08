@@ -22,11 +22,11 @@ class Renderer
 public:
     // CONFIG
 
-    int window_width = 800;
-    int window_height = 600;
-    std::string window_title = "fractal renderer";
+    static constexpr int window_width = 800;
+    static constexpr int window_height = 600;
+    static constexpr const char* window_title = "fractal renderer";
 
-    int exit_key = GLFW_KEY_ESCAPE;
+    static constexpr int exit_key = GLFW_KEY_ESCAPE;
 
 
 
@@ -58,7 +58,7 @@ private:
 
     static void process_input(GLFWwindow* window)
     {
-        if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
+        if (glfwGetKey(window, exit_key) == GLFW_PRESS)
         {
             glfwSetWindowShouldClose(window, true);
         }
@@ -73,7 +73,7 @@ public:
         glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);
         glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
-        m_window = glfwCreateWindow(800, 600, "window", nullptr, nullptr);
+        m_window = glfwCreateWindow(window_width, window_height, window_title, nullptr, nullptr);
         if (m_window == nullptr)
         {
             glfwTerminate();
@@ -83,7 +83,7 @@ public:
         glfwMakeContextCurrent(m_window);
         glbinding::initialize(glfwGetProcAddress);
 
-        glViewport(0, 0, 800, 600);
+        glViewport(0, 0, window_width, window_height);
         glfwSetFramebufferSizeCallback(m_window, framebuffer_size_callback);
 
         glGenVertexArrays(1, &m_vao);
