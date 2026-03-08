@@ -6,6 +6,9 @@
 #define GLFW_INCLUDE_NONE
 #include <GLFW/glfw3.h>
 
+#include <glm/glm.hpp>
+#include <glm/gtc/type_ptr.hpp>
+
 #include "shader.h"
 #include "shader_program.h"
 
@@ -125,11 +128,11 @@ public:
 
             m_program->use();
 
-            GLint viewport[4];
-            glGetIntegerv(GL_VIEWPORT, viewport);
+            glm::ivec4 viewport;
+            glGetIntegerv(GL_VIEWPORT, glm::value_ptr(viewport));
 
-            m_program->set_uniform("u_res_x", viewport[2]);
-            m_program->set_uniform("u_res_y", viewport[3]);
+            m_program->set_uniform("u_resolution", glm::ivec2(viewport.z, viewport.w)); 
+
             glBindVertexArray(m_vao);
             glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 

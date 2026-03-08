@@ -1,8 +1,7 @@
 #version 460
 out vec4 FragColor;
 
-uniform int u_res_x;
-uniform int u_res_y;
+uniform ivec2 u_resolution;
 
 vec4 grid_color(vec2 uv, float grid_size, float aspect_ratio)
 {
@@ -21,8 +20,8 @@ vec4 grid_color(vec2 uv, float grid_size, float aspect_ratio)
 
 void main()
 {
-    int height = u_res_y;
-    int width = u_res_x;
+    int height = u_resolution.y;
+    int width = u_resolution.x;
 
     float aspect_ratio = height / width;
     vec2 uv;

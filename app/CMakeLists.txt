@@ -16,6 +16,7 @@ target_compile_options(${EXECUTABLE_NAME}
 
 find_package(glbinding REQUIRED)
 find_package(glfw3 3.4 REQUIRED)
+find_package(glm REQUIRED)
 
 target_sources(${EXECUTABLE_NAME}
     PRIVATE
@@ -28,5 +29,6 @@ target_link_libraries(${EXECUTABLE_NAME}
     PUBLIC
         glbinding::glbinding
         glfw
+        glm::glm
 )
 
