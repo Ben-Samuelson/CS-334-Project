@@ -23,6 +23,7 @@ target_sources(${EXECUTABLE_NAME}
         main.cpp
         shader.cpp
         shader_program.cpp
+        camera.cpp
 )
 
 target_link_libraries(${EXECUTABLE_NAME}

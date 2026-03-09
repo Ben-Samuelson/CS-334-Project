@@ -1,26 +1,29 @@
 #version 460
 out vec4 FragColor;
 
-uniform ivec2 u_resolution;
+uniform ivec2 u_res;
 uniform float u_fov;
-uniform float u_threshold;
-uniform int u_max_iter;
+uniform vec3 u_pos;
+uniform mat3 u_cam_mat;
+
+float THRESHOLD = 0.001f;
+int MAX_ITER = 10;
 
 vec3 get_ray_dir()
 {
-    float aspect_ratio = float(u_resolution.x) / float(u_resolution.y);
-    vec2 uv = gl_FragCoord.xy / u_resolution.xy;
+    float aspect_ratio = float(u_res.x) / float(u_res.y);
+    vec2 uv = gl_FragCoord.xy / u_res.xy;
 
-    float height = 2.0f * tan(u_fov / 2.0f);
+    float height = 2.0f * tan(radians(u_fov) / 2.0f);
     float width = height * aspect_ratio;
 
     // everything would be scaled by focal distance, so it is treated as 1.0f
     vec3 ray_dir;
     ray_dir.x = (uv.x - 0.5f) * width;
     ray_dir.y = (uv.y - 0.5f) * height;
-    ray_dir.z = 1.0f;
+    ray_dir.z = -1.0f;
 
-    return normalize(ray_dir);
+    return u_cam_mat * normalize(ray_dir);
 }
 
 float sphere_sdf(vec3 coords, vec3 sphere_center, float sphere_radius)
@@ -30,24 +33,40 @@ float sphere_sdf(vec3 coords, vec3 sphere_center, float sphere_radius)
 
 float sdf(vec3 coords)
 {
-    vec3 sphere_center = vec3(0.0f, 0.0f, 1.5f);
+    vec3 sphere_center = vec3(0.0f, 0.0f, -1.5f);
     float sphere_radius = 1.0f;
     return sphere_sdf(coords, sphere_center, sphere_radius);
 }
 
+vec3 get_normal(vec3 coords)
+{
+    float step = 0.001f;
+
+    vec3 normal;
+    normal.x = sdf(vec3(coords.x + step, coords.y, coords.z)) - sdf(vec3(coords.x - step, coords.y, coords.z));
+    normal.y = sdf(vec3(coords.x, coords.y + step, coords.z)) - sdf(vec3(coords.x, coords.y - step, coords.z));
+    normal.z = sdf(vec3(coords.x, coords.y, coords.z + step)) - sdf(vec3(coords.x, coords.y, coords.z - step));
+
+    return normalize(normal);
+}
+
 void main()
 {
-    vec3 ray = vec3(0.0f);
-    vec3 ray_dir = get_ray_dir();
-    float ray_distance = 1.0f / 0.0f;
+    // direction the light is *coming from*
+    vec3 light_dir = normalize(vec3(0.0f, 1.0f, 0.0f));
 
-    for (int iter = 0; iter < u_max_iter; iter++)
+    vec3 ray = u_pos;
+    vec3 ray_dir = get_ray_dir();
+    float ray_distance;
+
+    for (int iter = 0; iter < MAX_ITER; iter++)
     {
         ray_distance = sdf(ray);
 
-        if (ray_distance < u_threshold)
+        if (ray_distance < THRESHOLD)
         {
-            FragColor = vec4(1.0f);
+            float lightness = dot(light_dir, get_normal(ray)); 
+            FragColor = vec4(1.0f) * lightness;
             return;
         }
         else

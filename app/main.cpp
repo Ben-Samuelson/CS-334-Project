@@ -11,6 +11,7 @@
 
 #include "shader.h"
 #include "shader_program.h"
+#include "camera.h"
 
 #include <stdexcept>
 #include <print>
@@ -29,11 +30,18 @@ public:
     static constexpr int window_height = 600;
     static constexpr const char* window_title = "fractal renderer";
 
-    static constexpr int exit_key = GLFW_KEY_ESCAPE;
+    float cam_speed = 3.0f;
+    float sensitivity = 0.01f;
+    float fov = 90.0f;
 
-
-
-
+    int exit_key =    GLFW_KEY_ESCAPE;
+    int forward_key = GLFW_KEY_W;
+    int left_key =    GLFW_KEY_A;
+    int right_key =   GLFW_KEY_D;
+    int back_key =    GLFW_KEY_S;
+    int up_key =      GLFW_KEY_SPACE;
+    int down_key =    GLFW_KEY_LEFT_CONTROL;
+    int sprint_key =  GLFW_KEY_LEFT_SHIFT;
 
 private:
     static constexpr float m_quad_vertices[] = {
@@ -52,24 +60,76 @@ private:
     GLuint m_vbo;
     GLuint m_vao;
     GLuint m_ebo;
+    // TODO: fix this program
     std::unique_ptr<ShaderProgram> m_program;
+    Camera m_cam;
 
-    static void framebuffer_size_callback(GLFWwindow*, int width, int height)
+
+
+    static void mouse_callback(GLFWwindow* window, double x, double y)
     {
-        glViewport(0, 0, width, height);
+        static float prev_x = x;
+        static float prev_y = y;
+
+        float delta_x = x - prev_x;
+        float delta_y = -(y - prev_y);
+
+        prev_x = x;
+        prev_y = y;
+
+        Camera& cam = *static_cast<Camera*>(glfwGetWindowUserPointer(window));
+        cam.rotate_yaw(delta_x);
+        cam.rotate_pitch(delta_y);
     }
 
-    static void process_input(GLFWwindow* window)
+    bool check_key(int key)
     {
-        if (glfwGetKey(window, exit_key) == GLFW_PRESS)
+        return glfwGetKey(m_window, key) == GLFW_PRESS;
+    }
+
+    void process_input(float delta_time)
+    {
+        float dist = cam_speed * delta_time;
+
+        if (check_key(sprint_key))
         {
-            glfwSetWindowShouldClose(window, true);
+            dist *= 2;
+        }
+
+        if (check_key(exit_key))
+        {
+            glfwSetWindowShouldClose(m_window, true);
+        }
+        if (check_key(forward_key))
+        {
+            m_cam.pos += dist * m_cam.get_move_forward();
+        }
+        if (check_key(left_key))
+        {
+            m_cam.pos -= dist * m_cam.get_move_right();
+        }
+        if (check_key(right_key))
+        {
+            m_cam.pos += dist * m_cam.get_move_right();
+        }
+        if (check_key(back_key))
+        {
+            m_cam.pos -= dist * m_cam.get_move_forward();
+        }
+        if (check_key(up_key))
+        {
+            m_cam.pos += dist * m_cam.get_move_up();
+        }
+        if (check_key(down_key))
+        {
+            m_cam.pos -= dist * m_cam.get_move_up();
         }
     }
 
 public:
     Renderer()
-        : m_program(nullptr)
+        : m_program(nullptr),
+          m_cam(glm::vec3(0.0f), 0.0f, 0.0f)
     {
         glfwInit();
         glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
@@ -87,7 +147,13 @@ public:
         glbinding::initialize(glfwGetProcAddress);
 
         glViewport(0, 0, window_width, window_height);
-        glfwSetFramebufferSizeCallback(m_window, framebuffer_size_callback);
+        glfwSetInputMode(m_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+
+        glfwSetWindowUserPointer(m_window, static_cast<void*>(&m_cam));
+        glfwSetFramebufferSizeCallback(m_window, [](GLFWwindow*, int width, int height) {
+            glViewport(0, 0, width, height);
+        });
+        glfwSetCursorPosCallback(m_window, mouse_callback);
 
         glGenVertexArrays(1, &m_vao);
         glGenBuffers(1, &m_vbo);
@@ -119,9 +185,15 @@ public:
 
     void run()
     {
+        float delta_time = 0.0f;
+        float last_frame = 0.0f;
         while(!glfwWindowShouldClose(m_window))
         {
-            process_input(m_window);
+            float current_frame = glfwGetTime();
+            delta_time = current_frame - last_frame;
+            last_frame = current_frame;
+
+            process_input(delta_time);
 
             glClearColor(1.0f, 0.0f, 0.0f, 1.0f);
             glClear(GL_COLOR_BUFFER_BIT);
@@ -131,10 +203,10 @@ public:
             glm::ivec4 viewport;
             glGetIntegerv(GL_VIEWPORT, glm::value_ptr(viewport));
 
-            m_program->set_uniform("u_resolution", glm::ivec2(viewport.z, viewport.w)); 
-            m_program->set_uniform("u_fov", 90.0f);
-            m_program->set_uniform("u_threshold", 0.001f);
-            m_program->set_uniform("u_max_iter", 10);
+            m_program->set_uniform("u_res", glm::ivec2(viewport.z, viewport.w)); 
+            m_program->set_uniform("u_fov", fov);
+            m_program->set_uniform("u_pos", m_cam.pos);
+            m_program->set_uniform("u_cam_mat", m_cam.get_camera_matrix());
 
             glBindVertexArray(m_vao);
             glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
