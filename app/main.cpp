@@ -132,6 +132,9 @@ public:
             glGetIntegerv(GL_VIEWPORT, glm::value_ptr(viewport));
 
             m_program->set_uniform("u_resolution", glm::ivec2(viewport.z, viewport.w)); 
+            m_program->set_uniform("u_fov", 90.0f);
+            m_program->set_uniform("u_threshold", 0.001f);
+            m_program->set_uniform("u_max_iter", 10);
 
             glBindVertexArray(m_vao);
             glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
