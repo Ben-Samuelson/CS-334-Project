@@ -1,5 +1,6 @@
 #include "camera.h"
 
+#include <glm/geometric.hpp>
 #include <glm/glm.hpp>
 
 #include <cmath>
@@ -38,7 +39,7 @@ float Camera::get_yaw()
 
 void Camera::rotate_yaw(float angle)
 {
-    set_yaw(get_yaw() + angle);
+    set_yaw(get_yaw() - angle);
     update_vectors();
 }
 
@@ -77,7 +78,6 @@ float rad(float deg)
     return deg * M_PI / 180.0f;
 }
 
-#include <print>
 void Camera::update_vectors()
 {
     float sin_yaw = std::sin(rad(m_yaw));
@@ -85,13 +85,7 @@ void Camera::update_vectors()
     float sin_pitch = std::sin(rad(m_pitch));
     float cos_pitch = std::cos(rad(m_pitch));
 
-    m_front = { -sin_yaw * cos_pitch, sin_pitch, -cos_yaw * cos_pitch};
-    m_right = glm::cross(glm::vec3(0.0f, 1.0f, 0.0f), m_front);
-    m_up = glm::cross(m_front, m_right);
-    // m_up = {sin_yaw * sin_pitch, cos_pitch, cos_yaw * sin_pitch};
-    // m_right = glm::cross(m_front, m_up);
-
-    std::println("forward: ({}, {}, {})", m_front.x, m_front.y, m_front.z);
-    std::println("right:   ({}, {}, {})", m_right.x, m_right.y, m_right.z);
-    std::println("up:      ({}, {}, {})", m_up.x, m_up.y, m_up.z);
+    m_front = {-sin_yaw * cos_pitch, sin_pitch, -cos_yaw * cos_pitch};
+    m_right = glm::normalize(glm::cross(m_front, glm::vec3(0.0f, 1.0f, 0.0f)));
+    m_up = glm::cross(m_right, m_front);
 }

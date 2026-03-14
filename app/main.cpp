@@ -26,12 +26,12 @@ class Renderer
 public:
     // CONFIG
 
-    static constexpr int window_width = 800;
-    static constexpr int window_height = 600;
+    static constexpr int window_width = 1920;
+    static constexpr int window_height = 1080;
     static constexpr const char* window_title = "fractal renderer";
 
-    float cam_speed = 3.0f;
-    float sensitivity = 0.01f;
+    float cam_speed = 4.5f;
+    float sensitivity = 0.05f;
     float fov = 90.0f;
 
     int exit_key =    GLFW_KEY_ESCAPE;
@@ -40,7 +40,7 @@ public:
     int right_key =   GLFW_KEY_D;
     int back_key =    GLFW_KEY_S;
     int up_key =      GLFW_KEY_SPACE;
-    int down_key =    GLFW_KEY_LEFT_CONTROL;
+    int down_key =    GLFW_KEY_Z;
     int sprint_key =  GLFW_KEY_LEFT_SHIFT;
 
 private:
@@ -64,8 +64,6 @@ private:
     std::unique_ptr<ShaderProgram> m_program;
     Camera m_cam;
 
-
-
     static void mouse_callback(GLFWwindow* window, double x, double y)
     {
         static float prev_x = x;
@@ -77,9 +75,10 @@ private:
         prev_x = x;
         prev_y = y;
 
-        Camera& cam = *static_cast<Camera*>(glfwGetWindowUserPointer(window));
-        cam.rotate_yaw(delta_x);
-        cam.rotate_pitch(delta_y);
+        Renderer& renderer = *static_cast<Renderer*>(glfwGetWindowUserPointer(window));
+        Camera& cam = renderer.m_cam;
+        cam.rotate_yaw(delta_x * renderer.sensitivity);
+        cam.rotate_pitch(delta_y * renderer.sensitivity);
     }
 
     bool check_key(int key)
@@ -148,8 +147,7 @@ public:
 
         glViewport(0, 0, window_width, window_height);
         glfwSetInputMode(m_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
-
-        glfwSetWindowUserPointer(m_window, static_cast<void*>(&m_cam));
+        glfwSetWindowUserPointer(m_window, static_cast<void*>(this));
         glfwSetFramebufferSizeCallback(m_window, [](GLFWwindow*, int width, int height) {
             glViewport(0, 0, width, height);
         });

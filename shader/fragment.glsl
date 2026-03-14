@@ -6,8 +6,8 @@ uniform float u_fov;
 uniform vec3 u_pos;
 uniform mat3 u_cam_mat;
 
-float THRESHOLD = 0.001f;
-int MAX_ITER = 10;
+float THRESHOLD = 0.0001f;
+int MAX_ITER = 25;
 
 vec3 get_ray_dir()
 {
@@ -57,21 +57,24 @@ void main()
 
     vec3 ray = u_pos;
     vec3 ray_dir = get_ray_dir();
-    float ray_distance;
 
+    float ray_distance;
     for (int iter = 0; iter < MAX_ITER; iter++)
     {
         ray_distance = sdf(ray);
+        ray += ray_dir * ray_distance;
 
         if (ray_distance < THRESHOLD)
         {
-            float lightness = dot(light_dir, get_normal(ray)); 
-            FragColor = vec4(1.0f) * lightness;
+            // light from source
+            float lightness = dot(light_dir, get_normal(ray));
+            if (lightness < 0.0f) lightness = 0.0f;
+
+            // ambient light
+            lightness += 0.05f;
+
+            FragColor = vec4(vec3(1.0f) * lightness, 1.0f);
             return;
-        }
-        else
-        {
-            ray += ray_dir * ray_distance;
         }
     }
 
