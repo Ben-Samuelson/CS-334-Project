@@ -102,7 +102,8 @@ void main()
             float lightness = phong_shading(light_dir, get_normal(ray), ray_dir);
             lightness = clamp(lightness, 0.0f, 1.0f);
 
-            FragColor = vec4(vec3(1.0f) * lightness, 1.0f);
+            vec3 color = { 1.0f, 0.5f, 0.25f };
+            FragColor = vec4(color * lightness, 1.0f);
             return;
         }
     }
