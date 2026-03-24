@@ -40,7 +40,7 @@ public:
     int right_key =   GLFW_KEY_D;
     int back_key =    GLFW_KEY_S;
     int up_key =      GLFW_KEY_SPACE;
-    int down_key =    GLFW_KEY_Z;
+    int down_key =    GLFW_KEY_LEFT_CONTROL;
     int sprint_key =  GLFW_KEY_LEFT_SHIFT;
 
 private:
