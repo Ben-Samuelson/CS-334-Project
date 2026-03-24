@@ -9,6 +9,25 @@ uniform mat3 u_cam_mat;
 float THRESHOLD = 0.0001f;
 int MAX_ITER = 25;
 
+struct Material
+{
+    float ambient;
+    float diffuse;
+    float specular;
+    float shininess;
+};
+
+struct Light
+{
+    float ambient;
+    float diffuse;
+    float specular;
+};
+
+const Material material = { 0.1f, 1.0f, 0.5f, 10.0f };
+const Light light = { 1.0f, 1.0f, 0.5f };
+
+
 vec3 get_ray_dir()
 {
     float aspect_ratio = float(u_res.x) / float(u_res.y);
@@ -50,6 +69,20 @@ vec3 get_normal(vec3 coords)
     return normalize(normal);
 }
 
+// all arguments should be normalized
+float phong_shading(vec3 light_dir, vec3 normal, vec3 ray_dir)
+{
+    float ambient = material.ambient * light.ambient;
+    float diffuse = material.diffuse * light.diffuse * dot(light_dir, normal);
+    diffuse = max(diffuse, 0.0f);
+
+    float specular_base = pow(dot(-ray_dir, reflect(-light_dir, normal)), material.shininess);
+    float specular = material.specular * light.specular * specular_base;
+    specular = max(specular, 0.0f);
+
+    return ambient + diffuse + specular;
+}
+
 void main()
 {
     // direction the light is *coming from*
@@ -66,12 +99,8 @@ void main()
 
         if (ray_distance < THRESHOLD)
         {
-            // light from source
-            float lightness = dot(light_dir, get_normal(ray));
-            if (lightness < 0.0f) lightness = 0.0f;
-
-            // ambient light
-            lightness += 0.05f;
+            float lightness = phong_shading(light_dir, get_normal(ray), ray_dir);
+            lightness = clamp(lightness, 0.0f, 1.0f);
 
             FragColor = vec4(vec3(1.0f) * lightness, 1.0f);
             return;
