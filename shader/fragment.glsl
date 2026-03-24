@@ -24,7 +24,7 @@ struct Light
     float specular;
 };
 
-const vec3 shape_color = { 1.0f, 0.5f, 0.25f };
+const vec3 object_color = { 1.0f, 0.5f, 0.25f };
 const vec3 sky_color = { 0.549f, 0.737f, 0.788f };
 // direction the light is *coming from*
 const vec3 light_dir = normalize(vec3(0.0f, 1.0f, 0.0f));
@@ -75,15 +75,13 @@ vec3 get_normal(vec3 coords)
 }
 
 // all arguments should be normalized
-float phong_shading(vec3 light_dir, vec3 normal, vec3 ray_dir)
+vec3 phong_shading(vec3 light_dir, vec3 normal, vec3 ray_dir)
 {
-    float ambient = material.ambient * light.ambient;
-    float diffuse = material.diffuse * light.diffuse * dot(light_dir, normal);
-    diffuse = max(diffuse, 0.0f);
+    vec3 ambient = object_color * material.ambient * light.ambient;
+    vec3 diffuse = object_color * material.diffuse * light.diffuse * max(dot(light_dir, normal), 0.0f);
 
-    float specular_base = pow(dot(-ray_dir, reflect(-light_dir, normal)), material.shininess);
-    float specular = material.specular * light.specular * specular_base;
-    specular = max(specular, 0.0f);
+    float specular_base = max(pow(dot(-ray_dir, reflect(-light_dir, normal)), material.shininess), 0.0f);
+    vec3 specular = sky_color * material.specular * light.specular * specular_base;
 
     return ambient + diffuse + specular;
 }
@@ -101,10 +99,9 @@ void main()
 
         if (ray_distance < THRESHOLD)
         {
-            float lightness = phong_shading(light_dir, get_normal(ray), ray_dir);
-            lightness = clamp(lightness, 0.0f, 1.0f);
+            vec3 color = phong_shading(light_dir, get_normal(ray), ray_dir);
 
-            FragColor = vec4(shape_color * lightness, 1.0f);
+            FragColor = vec4(color, 1.0f);
             return;
         }
     }
