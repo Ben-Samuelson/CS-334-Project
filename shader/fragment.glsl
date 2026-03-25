@@ -7,7 +7,7 @@ uniform vec3 u_pos;
 uniform mat3 u_cam_mat;
 
 float THRESHOLD = 0.0001f;
-int MAX_ITER = 25;
+int MAX_ITER = 1000;
 
 struct Material
 {
@@ -31,6 +31,9 @@ const vec3 light_dir = normalize(vec3(0.0f, 1.0f, 0.0f));
 const float sun_brightness = 1.5f;
 const Material material = { 0.1f, 1.0f, 0.5f, 10.0f };
 const Light light = { 1.0f, 1.0f, 0.5f };
+const float fog_start_dist = 50.0f;
+const float fog_end_dist = 200.0f;
+const float fog_length = fog_end_dist - fog_start_dist;
 
 
 vec3 get_ray_dir()
@@ -57,7 +60,12 @@ float sphere_sdf(vec3 coords, vec3 sphere_center, float sphere_radius)
 
 float sdf(vec3 coords)
 {
-    vec3 sphere_center = vec3(0.0f, 0.0f, -1.5f);
+    coords.x = mod(coords.x, 10.0f) - 5.0f;
+    coords.y = mod(coords.y, 10.0f) - 5.0f;
+    coords.z = mod(coords.z, 10.0f) - 5.0f;
+
+    // vec3 sphere_center = vec3(0.0f, 0.0f, -1.5f);
+    vec3 sphere_center = vec3(0.0f, 0.0f, 0.0f);
     float sphere_radius = 1.0f;
     return sphere_sdf(coords, sphere_center, sphere_radius);
 }
@@ -86,22 +94,42 @@ vec3 phong_shading(vec3 light_dir, vec3 normal, vec3 ray_dir)
     return ambient + diffuse + specular;
 }
 
+// assumes 0 <= t <= 1
+vec3 lerp(vec3 start, vec3 end, float t)
+{
+    return (1 - t) * start + t * end;
+}
+
 void main()
 {
     vec3 ray = u_pos;
     vec3 ray_dir = get_ray_dir();
+    float ray_travel = 0.0f;
 
     float ray_distance;
     for (int iter = 0; iter < MAX_ITER; iter++)
     {
         ray_distance = sdf(ray);
         ray += ray_dir * ray_distance;
+        ray_travel = length(u_pos - ray);
+
+        if (ray_travel > fog_end_dist)
+        {
+            break;
+        }
 
         if (ray_distance < THRESHOLD)
         {
             vec3 color = phong_shading(light_dir, get_normal(ray), ray_dir);
 
-            FragColor = vec4(color, 1.0f);
+            if (ray_travel < fog_start_dist)
+            {
+                FragColor = vec4(color, 1.0f);
+            }
+            else
+            {
+                FragColor = vec4(lerp(color, sky_color, (ray_travel - fog_start_dist) / fog_length), 1.0f);
+            }
             return;
         }
     }
