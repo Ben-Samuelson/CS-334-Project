@@ -29,7 +29,7 @@ const vec3 sky_color = { 0.549f, 0.737f, 0.788f };
 // direction the light is *coming from*
 const vec3 light_dir = normalize(vec3(1.0f, 1.0f, 1.0f));
 const float sun_brightness = 1.5f;
-const Material material = { 0.1f, 1.0f, 0.5f, 10.0f };
+const Material material = { 0.1f, 1.0f, 1.5f, 15.0f };
 const Light light = { 1.0f, 1.0f, 0.5f };
 const float fog_start_dist = 50.0f;
 const float fog_end_dist = 200.0f;
@@ -65,19 +65,17 @@ float sphere_sdf(vec3 coords, vec3 sphere_center, float sphere_radius)
 
 float sdf(vec3 coords)
 {
-    /*
     coords.x = mod(coords.x, 10.0f) - 5.0f;
     coords.y = mod(coords.y, 10.0f) - 5.0f;
     coords.z = mod(coords.z, 10.0f) - 5.0f;
-    */
 
-    // vec3 sphere_center = vec3(0.0f, 0.0f, -1.5f);
-    /*
-    vec3 sphere_center = vec3(1.0f, 1.0f, 1.0f);
-    float sphere_radius = 1.0f;
-    return sphere_sdf(coords, sphere_center, sphere_radius);
-    */
-    return cube_sdf(coords, 1.0f);
+    vec3 sphere_center = vec3(0.0f, 0.0f, 0.0f);
+    float sphere_radius = 2.0f;
+
+    float cube   = cube_sdf(coords, 1.5f);
+    float sphere = sphere_sdf(coords, sphere_center, sphere_radius);
+
+    return max(cube, -sphere);
 }
 
 vec3 get_normal(vec3 coords)
